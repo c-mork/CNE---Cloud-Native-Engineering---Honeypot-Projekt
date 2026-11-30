@@ -1,9 +1,29 @@
 import os
-from fastapi import FastAPI
+from urllib import request
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+
+# injects fresh database session
+from database import get_db
+from models import LoginAttempt
+# makes fastAPI parse and validate the json body
+from schemas import LoginAttemptIn
 
 ENV = os.getenv("APP_ENV", "dev")
 
 app = FastAPI(title=f"Cloud Native Honeypot ({ENV})")
+
+
+# Browsers block JS from calling an API on a different origin unless the API explicitly allows it. Only list own frontends here!
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173/, http://localhost:5174/"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
 
 @app.get("/health")
 def health():
@@ -12,10 +32,34 @@ def health():
         "environment": ENV
     }
 
+# Dont trust first Ip
+def get_client_ip(request: Request) -> str:
+    # Behind a proxy (Cloud Run), request.client is the proxy, not the attacker. The proxy puts the original address in the X-Forwarded-For header.
+    xff = request.headers.get("x-forwarded-for")
+    if xff:
+        return xff.split(",")[0].strip()[:45]
+    return request.client.host if request.client else "unknown"
 
-@app.get("/user/{user_id}")
-def health():
-    return {
-        "status": "User not found",
-        "environment": ENV
-    }
+@app.post("/ingest/login")
+def ingest_login(
+    data: LoginAttemptIn,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    attempt = LoginAttempt(
+        ip=get_client_ip(request),
+        user_agent=request.headers.get("user-agent", "")[:512],
+        username=data.username,
+        password=data.password,
+        session_id=data.session_id,
+        extra={
+            "x_forwarded_for": request.headers.get("x-forwarded-for"),
+            "accept_language": request.headers.get("accept-language", "")[:200],
+            "client": data.client.model_dump() if data.client else None,
+        },
+    )
+    db.add(attempt)   # stage the new row
+    db.commit()       # actually write it to Postgres
+
+    # Always answer like a normal failed login, never reveal the logging
+    return {"success": False, "message": "Invalid username or password"}

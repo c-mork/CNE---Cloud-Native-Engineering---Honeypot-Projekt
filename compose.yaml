@@ -46,7 +46,7 @@ services:
       - pgadmin_data:/var/lib/pgadmin
 
 # ----- FastApi Backend -----  test phase
-backend:
+  backend:
     build:
       # Uses the project root as the Docker build context.
       context: .
