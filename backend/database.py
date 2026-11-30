@@ -42,3 +42,11 @@ SessionLocal = sessionmaker(
 # Base class for all ORM models
 class Base(DeclarativeBase):
     pass
+
+# Gives each request its own database session and always closes it afterward
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
