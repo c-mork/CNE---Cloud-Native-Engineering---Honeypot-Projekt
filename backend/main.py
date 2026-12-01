@@ -1,5 +1,4 @@
 import os
-from urllib import request
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +7,7 @@ from sqlalchemy.orm import Session
 # injects fresh database session
 from database import get_db
 from models import LoginAttempt
-# makes fastAPI parse and validate the json body
+# makes fastAPI parse and validate the JSON body
 from schemas import LoginAttemptIn
 
 ENV = os.getenv("APP_ENV", "dev")
