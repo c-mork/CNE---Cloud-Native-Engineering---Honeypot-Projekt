@@ -48,6 +48,7 @@ import {
 
           <input
             id="login-email"
+            name="username"
             type="email"
             placeholder="you@example.com"
             autoComplete="off"
@@ -61,6 +62,7 @@ import {
           <input
             id="login-password"
             type="password"
+            name="password"
             placeholder="Enter your password"
             autoComplete="new-password"
             required

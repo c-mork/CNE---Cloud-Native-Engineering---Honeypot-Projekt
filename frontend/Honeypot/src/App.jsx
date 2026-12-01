@@ -8,6 +8,7 @@ import {
 import Sidebar from "./components/sidebar";
 import Topbar from "./components/topbar";
 import Login from "./components/login.jsx";
+import { sendLoginAttempt } from "./services/userService.jsx";
 
 import "./App.css";
 
@@ -47,19 +48,57 @@ function App() {
   }
 
   // Handles the demo login form.
-  function handleLoginSubmit(event) {
-    event.preventDefault();
+async function handleLoginSubmit(event) {
+   event.preventDefault();
 
-    // Do not transmit or persist credentials.
-    // Clear the form immediately.
-    event.currentTarget.reset();
 
-    setShowLogin(false);
+   // Formulardaten auslesen
+   const formData = new FormData(event.currentTarget);
 
-    showToast(
-      "Demo sign-in submitted. Authentication is not enabled yet."
-    );
-  }
+
+   const username = formData.get("username");
+   const password = formData.get("password");
+
+
+   // Session-ID erstellen oder wiederverwenden
+   let sessionId = sessionStorage.getItem("honeypot_session");
+
+
+   if (!sessionId) {
+       sessionId = crypto.randomUUID();
+       sessionStorage.setItem("honeypot_session", sessionId);
+   }
+
+
+   const data = {
+       username: username,
+       password: password,
+       session_id: sessionId,
+       client: {
+         screen_w: window.screen.width,
+         screen_h: window.screen.height,
+         viewport_w: window.innerWidth,
+         viewport_h: window.innerHeight,
+         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+         language: navigator.language,
+         touch: navigator.maxTouchPoints > 0,
+       },
+       password_length: password?.length ?? 0,
+   };
+   // Do not transmit or persist credentials.
+   // Clear the form immediately.
+   event.currentTarget.reset();
+   setShowLogin(false);
+   try {
+     await sendLoginAttempt(data);
+
+
+     showToast("Invalid username or password.");
+   }catch (error) {
+     showToast("Request could not be processed: " + error.message);
+   }
+ }
+
 
   return (
     <div className="app-layout">

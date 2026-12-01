@@ -1,12 +1,14 @@
 import os
-
+from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from sqlalchemy.engine import make_url
 
-# Load environment variables from the project-root .env file (local only; in Docker/Cloud Run the variables are already set in the environment)
-load_dotenv()
+# Load environment variables from the project-root .env.neon file (local only; in Docker/Cloud Run the variables are already set in the environment)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+load_dotenv(PROJECT_ROOT / ".env.neon", override=True)
 
 
 def build_database_url() -> str:
