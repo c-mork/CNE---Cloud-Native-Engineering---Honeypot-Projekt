@@ -1,16 +1,19 @@
-import {
-  LockKeyhole,
-  X,
-} from "lucide-react";
+import { useEffect } from "react";
+import { LockKeyhole, X } from "lucide-react";
+import { markLoginOpened } from "../services/collector.js";
 
+// ------------ Login modal ------------
+// Props onClose, onSubmit, onRegister come from App.jsx
+function Login({ onClose, onSubmit, onRegister }) {
+  // This component only exists while the modal is open, so mounting
+  // is the moment the login window opened
+  useEffect(() => {
+    markLoginOpened();
+  }, []);
 
-
-{/* ------------ Login modal ------------ */}
-{/* props onClose, onSubmit, onRegister from app.jsx */}
-      function Login({ onClose, onSubmit, onRegister }) {
   return (
     <div
-          className="modal-backdrop"
+      className="modal-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -25,6 +28,7 @@ import {
       >
         <button
           className="modal-close"
+          type="button"
           onClick={onClose}
           aria-label="Close login window"
         >
@@ -41,24 +45,19 @@ import {
           Sign in to access your CloudVault files.
         </p>
 
-        <form onSubmit={onSubmit}>
-          <label htmlFor="login-email">
-            Email address
-          </label>
-
+        <form onSubmit={onSubmit} noValidate>
+          <label htmlFor="login-email">Email address</label>
           <input
             id="login-email"
             name="username"
-            type="email"
+            type="text"
+            inputMode="email"
             placeholder="you@example.com"
             autoComplete="off"
             required
           />
 
-          <label htmlFor="login-password">
-            Password
-          </label>
-
+          <label htmlFor="login-password">Password</label>
           <input
             id="login-password"
             type="password"
@@ -68,21 +67,24 @@ import {
             required
           />
 
-          <button
-            className="primary-button login-submit"
-            type="submit"
-          >
+          {/* Bot trap: invisible to humans, bots often fill every field */}
+          <input
+            type="text"
+            name="hp_field"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px" }}
+          />
+
+          <button className="primary-button login-submit" type="submit">
             Sign in
           </button>
         </form>
 
         <p className="login-modal-footer">
           Don't have an account?{" "}
-          <button
-            className="text-button"
-            type="button"
-            onClick={onRegister}
-          >
+          <button className="text-button" type="button" onClick={onRegister}>
             Create an account
           </button>
         </p>
@@ -90,4 +92,5 @@ import {
     </div>
   );
 }
+
 export default Login;
