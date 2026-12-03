@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronRight,
   Cloud,
@@ -9,10 +9,14 @@ import Sidebar from "./components/sidebar";
 import Topbar from "./components/topbar";
 import Login from "./components/login.jsx";
 import { sendLoginAttempt } from "./services/userService.jsx";
+import { startTracking } from "./services/collector.js";
 
 import "./App.css";
 
 function App() {
+     useEffect(() => {
+    startTracking();
+  }, []);
   // Tracks the currently selected sidebar page.
   const [activePage, setActivePage] = useState("Overview");
 
@@ -48,57 +52,25 @@ function App() {
   }
 
   // Handles the demo login form.
-async function handleLoginSubmit(event) {
-   event.preventDefault();
+  async function handleLoginSubmit(event) {
+    event.preventDefault();
 
+    const form = event.currentTarget;
+    const formData = new FormData(form);
 
-   // Formulardaten auslesen
-   const formData = new FormData(event.currentTarget);
+    const username = String(formData.get("username") ?? "");
+    const password = String(formData.get("password") ?? "");
+    const trap = String(formData.get("hp_field") ?? "");
 
+    form.reset();
+    setShowLogin(false);
 
-   const username = formData.get("username");
-   const password = formData.get("password");
+    // Fire and forget: logging must never change what the visitor sees
+    sendLoginAttempt({ username, password, trap });
 
-
-   // Session-ID erstellen oder wiederverwenden
-   let sessionId = sessionStorage.getItem("honeypot_session");
-
-
-   if (!sessionId) {
-       sessionId = crypto.randomUUID();
-       sessionStorage.setItem("honeypot_session", sessionId);
-   }
-
-
-   const data = {
-       username: username,
-       password: password,
-       session_id: sessionId,
-       client: {
-         screen_w: window.screen.width,
-         screen_h: window.screen.height,
-         viewport_w: window.innerWidth,
-         viewport_h: window.innerHeight,
-         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-         language: navigator.language,
-         touch: navigator.maxTouchPoints > 0,
-       },
-       password_length: password?.length ?? 0,
-   };
-   // Do not transmit or persist credentials.
-   // Clear the form immediately.
-   event.currentTarget.reset();
-   setShowLogin(false);
-   try {
-     await sendLoginAttempt(data);
-
-
-     showToast("Invalid username or password.");
-   }catch (error) {
-     showToast("Request could not be processed: " + error.message);
-   }
- }
-
+    // This is a decoy: every attempt "fails" with the same message
+    showToast("Invalid username or password.");
+  }
 
   return (
     <div className="app-layout">
