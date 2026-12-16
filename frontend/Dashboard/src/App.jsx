@@ -18,11 +18,11 @@ import {
 // Import css files for the styling
 import "./App.css";
 // import interactive Background Effect with the dots and lines
-import ParticleBackground from "./ParticleBackground.jsx";
+import ParticleBackground from "./Components/ParticleBackground.jsx";
 // react hook, Gui updater on changes, remembers information
 import { useState } from "react";
 // import interactive World Map
-import WorldMap from "./WorldMap.jsx";
+import WorldMap from "./Pages/WorldMap.jsx";
 
 
 // Event Data Examples
