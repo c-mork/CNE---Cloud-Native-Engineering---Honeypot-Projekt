@@ -1,9 +1,9 @@
 /* ---------- WORLD MAP - Leaflet Styling -------- */
 
 /* Adjust map tiles to fit the dark dashboard theme. */
-/* TODO: Might have to adjust colors again */
+/* TODO: Fix map scrolling! maybe set a boundary or smth?*/
 .leaflet-tile {
-  filter: brightness(1) invert(1) contrast(0.8) hue-rotate(180deg) saturate(0.5);
+  filter: brightness(1) invert(1) contrast(1) hue-rotate(180deg) saturate(0.5);
 }
 
 /* Main world map page layout. */

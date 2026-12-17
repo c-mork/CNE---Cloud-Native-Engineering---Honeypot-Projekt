@@ -1,4 +1,3 @@
-
 import {
   MapContainer,
   TileLayer,
@@ -10,43 +9,8 @@ import {
 // Leaflet map styles and custom world map styling.
 import "leaflet/dist/leaflet.css";
 import "./WorldMap.css";
-
-// Sample attack events used to demonstrate the global attack map.
-// These are documentation/example IP addresses, not real attacker IPs.
-const demoAttacks = [
-  {
-    ip: "192.0.2.14",
-    country: "Germany",
-    city: "Frankfurt",
-    position: [50.1109, 8.6821],
-    attack: "SQL Injection",
-    severity: "High",
-  },
-  {
-    ip: "198.51.100.8",
-    country: "United States",
-    city: "New York",
-    position: [40.7128, -74.006],
-    attack: "Path Traversal",
-    severity: "Medium",
-  },
-  {
-    ip: "203.0.113.42",
-    country: "Japan",
-    city: "Tokyo",
-    position: [35.6762, 139.6503],
-    attack: "XSS Attempt",
-    severity: "Medium",
-  },
-  {
-    ip: "192.0.2.77",
-    country: "Brazil",
-    city: "São Paulo",
-    position: [-23.5505, -46.6333],
-    attack: "Login Attempt",
-    severity: "Low",
-  },
-];
+import usePolling from "../Services/datacheck.js";
+import { getMap } from "../Services/api.js";
 
 // Assign marker colors based on the severity of each attack.
 const markerColors = {
@@ -54,6 +18,7 @@ const markerColors = {
   Medium: "#f5a623",
   Low: "#35d49a",
 };
+
 // Generate marker positions for repeated copies of the world map.
 const getWrappedPositions = ([lat, lng]) => [
   [lat, lng - 360],
@@ -62,29 +27,26 @@ const getWrappedPositions = ([lat, lng]) => [
 ];
 
 function WorldMap() {
-  // Calculate summary statistics from the available attack data.
-  const totalAttacks = demoAttacks.length;
+  // Load the map points from the API and refresh every 30 seconds.
+  const { data } = usePolling(getMap, 30000);
+  const attacks = data ?? [];
 
-  const sourceCountries = new Set(
-    demoAttacks.map((attack) => attack.country)
-  ).size;
-
-  const highSeverityAttacks = demoAttacks.filter(
-    (attack) => attack.severity === "High"
-  ).length;
+  // Summary statistics, calculated from the loaded data.
+  const totalAttacks = attacks.reduce((sum, a) => sum + a.count, 0);
+  const sourceCountries = new Set(attacks.map((a) => a.country)).size;
+  const highSeverityAttacks = attacks
+    .filter((a) => a.severity === "High")
+    .reduce((sum, a) => sum + a.count, 0);
 
   return (
     <div className="worldmap-page">
-
-      {/* Page heading and demo data indicator. */}
+      {/* Page heading. */}
       <div className="worldmap-heading">
         <div>
           <span className="eyebrow">SECURITY / GLOBAL ACTIVITY</span>
           <h2>Global Attack Map</h2>
           <p>Geographic overview of observed honeypot activity.</p>
         </div>
-
-        <span className="demo-badge">DEMO LOCATIONS</span>
       </div>
 
       {/* Summary cards displaying key attack statistics. */}
@@ -122,12 +84,10 @@ function WorldMap() {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           />
 
-          {/* Position the zoom controls in the bottom-right corner. */}
           <ZoomControl position="bottomright" />
 
-          {/* Generate a colored map marker for each recorded attack. */}
-          {/* Render attack markers across repeated copies of the world map. */}
-          {demoAttacks.flatMap((attack) =>
+          {/* One colored marker per source IP, repeated across wrapped world copies. */}
+          {attacks.flatMap((attack) =>
             getWrappedPositions(attack.position).map((position, index) => (
               <CircleMarker
                 key={`${attack.ip}-${index}`}
@@ -141,11 +101,13 @@ function WorldMap() {
                 }}
               >
                 <Popup>
-                  <strong>{attack.city}, {attack.country}</strong>
+                  <strong>{attack.city ?? "Unknown city"}, {attack.country}</strong>
                   <br />
                   IP: {attack.ip}
                   <br />
                   Attack: {attack.attack}
+                  <br />
+                  Attempts: {attack.count}
                   <br />
                   Severity: {attack.severity}
                 </Popup>

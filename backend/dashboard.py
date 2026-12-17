@@ -81,7 +81,6 @@ def events(
 
 @router.get("/map")
 def map_points(db: Session = Depends(get_db)):
-    # Turn severity into a number so MAX() can pick the worst one per IP
     rank = case(
         (LoginAttempt.severity == "High", 3),
         (LoginAttempt.severity == "Medium", 2),
@@ -89,26 +88,29 @@ def map_points(db: Session = Depends(get_db)):
     )
     rows = db.execute(
         select(
-            LoginAttempt.ip, LoginAttempt.country, LoginAttempt.city,
-            LoginAttempt.lat, LoginAttempt.lng,
+            LoginAttempt.lat,
+            LoginAttempt.lng,
+            func.max(LoginAttempt.country).label("country"),
+            func.max(LoginAttempt.city).label("city"),
             func.count().label("count"),
+            func.count(func.distinct(LoginAttempt.ip)).label("ip_count"),
+            func.max(LoginAttempt.ip).label("ip"),   # one example address
             func.max(rank).label("rank"),
             func.mode().within_group(LoginAttempt.classification).label("attack"),
         )
         .where(LoginAttempt.lat.is_not(None))
-        .group_by(
-            LoginAttempt.ip, LoginAttempt.country, LoginAttempt.city,
-            LoginAttempt.lat, LoginAttempt.lng,
-        )
+        .group_by(LoginAttempt.lat, LoginAttempt.lng)
         .order_by(desc("count"))
         .limit(500)
     ).all()
+
     names = {3: "High", 2: "Medium", 1: "Low"}
     return [
         {
-            "ip": r.ip, "country": r.country, "city": r.city,
             "lat": r.lat, "lng": r.lng,
-            "count": r.count, "attack": r.attack, "severity": names[r.rank],
+            "country": r.country, "city": r.city,
+            "count": r.count, "ip_count": r.ip_count, "ip": r.ip,
+            "attack": r.attack, "severity": names[r.rank],
         }
         for r in rows
     ]
@@ -122,6 +124,7 @@ def _top(db: Session, column, limit: int):
         .order_by(desc("count"))
         .limit(limit)
     ).all()
+    names = {3: "High", 2: "Medium", 1: "Low"}
     return [{"value": r[0], "count": r.count} for r in rows]
 
 
@@ -151,3 +154,91 @@ def per_day(days: int = Query(30, ge=1, le=365), db: Session = Depends(get_db)):
         .order_by(day)
     ).all()
     return [{"day": r.day, "count": r.count} for r in rows]
+
+
+def _client_type(extra: dict | None) -> str:
+    client = (extra or {}).get("client")
+    if not client:
+        return "bot"          # no browser data at all: probably a direct request
+    if client.get("webdriver") or client.get("trap_filled"):
+        return "bot"
+    if not client.get("key_count"):
+        return "suspicious"   # nothing typed: autofill or a script
+    return "human"
+
+
+@router.get("/status")
+def status(db: Session = Depends(get_db)):
+    # If this function runs at all, the API is up. Now check the database.
+    try:
+        db.execute(select(1))
+        db_ok = True
+    except Exception:
+        db_ok = False
+    return {
+        "api": True,
+        "database": db_ok,
+        # DATABASE_URL set means cloud mode (Neon), otherwise local Postgres
+        "database_mode": "cloud" if os.getenv("DATABASE_URL") else "local",
+        "environment": os.getenv("APP_ENV", "dev"),
+    }
+
+
+@router.get("/logs")
+def logs(
+    limit: int = Query(25, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    severity: str | None = Query(None, pattern="^(High|Medium|Low)$"),
+    classification: str | None = Query(None, max_length=40),
+    db: Session = Depends(get_db),
+):
+    # Build the filter list; an empty list means "no filter"
+    filters = []
+    if severity:
+        filters.append(LoginAttempt.severity == severity)
+    if classification:
+        filters.append(LoginAttempt.classification == classification)
+
+    total = db.scalar(select(func.count()).select_from(LoginAttempt).where(*filters))
+    rows = db.scalars(
+        select(LoginAttempt)
+        .where(*filters)
+        .order_by(desc(LoginAttempt.created_at))
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    return {
+        "total": total,
+        "items": [
+            {
+                "id": r.id,
+                "created_at": r.created_at,
+                "ip": r.ip,
+                "username": r.username,        # passwords are not included here
+                "classification": r.classification,
+                "severity": r.severity,
+                "country": r.country,
+                "city": r.city,
+                "user_agent": r.user_agent,
+                "client_type": _client_type(r.extra),
+            }
+            for r in rows
+        ],
+    }
+
+
+@router.get("/stats/classifications")
+def classifications(db: Session = Depends(get_db)):
+    return _top(db, LoginAttempt.classification, 20)
+
+
+@router.get("/stats/countries")
+def countries(limit: int = Query(10, ge=1, le=100), db: Session = Depends(get_db)):
+    rows = db.execute(
+        select(LoginAttempt.country, func.count().label("count"))
+        .where(LoginAttempt.country.is_not(None))
+        .group_by(LoginAttempt.country)
+        .order_by(desc("count"))
+        .limit(limit)
+    ).all()
+    return [{"value": r.country, "count": r.count} for r in rows]
