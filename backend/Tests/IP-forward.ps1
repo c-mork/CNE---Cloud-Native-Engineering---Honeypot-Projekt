@@ -1,5 +1,5 @@
-This is a Powershell code to test forwarded IPs for the World Map. You can use these if you host the project locally
-and want some IPs show up that are different to local/docker ip as these two ips cannot show up on the worldmap!
+#This is a Powershell code to test forwarded IPs for the World Map. You can use these if you host the project locally
+#and want some IPs show up that are different to local/docker ip as these two ips cannot show up on the worldmap!
 
 
 $samples = @(
