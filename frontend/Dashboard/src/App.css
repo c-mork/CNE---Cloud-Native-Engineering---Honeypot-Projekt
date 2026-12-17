@@ -424,3 +424,38 @@ footer span { padding: 0 6px; }
   min-height: 100vh;
   background: transparent;
 }
+
+/* ----- Status panel ----- */
+.status-panel { margin-top: 24px; padding: 15px 10px; border-top: 1px solid #272d38; display: grid; gap: 12px; }
+.status-title { color: var(--text-secondary); font-size: var(--font-xs); letter-spacing: 1.2px; font-weight: 700; margin: 0 0 2px; }
+.status-row { display: flex; gap: 10px; align-items: center; }
+.status-row strong, .status-row span { display: block; }
+.status-row strong { font-size: var(--font-sm); }
+.status-row div span { color: var(--text-secondary); font-size: var(--font-xs); margin-top: 2px; }
+.status-dot.online { background: var(--accent-green); }
+.status-dot.offline { background: #ff6b6b; }
+.status-dot.checking { background: var(--text-secondary); }
+
+/* ----- Misc ----- */
+.live-note { color: var(--text-secondary); font-size: var(--font-sm); }
+.error-note { color: #ff9999; background: #3b2027; border-radius: 8px; padding: 10px 14px; margin: 16px 0; font-size: var(--font-sm); }
+
+/* ----- Filters and pager (Attack logs) ----- */
+.filters { display: flex; gap: 8px; padding: 0 22px 18px; flex-wrap: wrap; }
+.chip { background: #141a25; border: 1px solid #2a3140; color: var(--text-secondary); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: var(--font-sm); }
+.chip.active { color: #a9c5ff; background: var(--accent-background); border-color: #2f4570; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+.pager { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; color: var(--text-secondary); font-size: var(--font-sm); }
+
+/* ----- Analytics ----- */
+.analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 25px; }
+.analytics-grid .panel { margin-top: 0; }
+.bar-list { padding: 0 22px 22px; display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 140px 1fr 48px; gap: 12px; align-items: center; font-size: var(--font-sm); }
+.bar-label { color: #d1d8e5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: var(--bg-light); border-radius: 6px; height: 10px; overflow: hidden; }
+.bar-fill { background: var(--accent-blue); height: 100%; border-radius: 6px; }
+.bar-count { text-align: right; color: var(--text-secondary); }
+.bar-empty { color: var(--text-secondary); margin: 0; }
+
+@media (max-width: 1050px) { .analytics-grid { grid-template-columns: 1fr; } }
