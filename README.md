@@ -1,44 +1,33 @@
-# CNE---Cloud-Native-Engineering---Honeypot-Projekt
-CNE Hochschul-Projekt -  Honeypot Projekt
+# CNE - Cloud Native Engineering - Honeypot Projekt
+University project by Chantal Mork
+
+# 🐾 The PollyPod 🐾
+Welcome to my beginner coding project:  **The PollyPod!**
+
+## Project tldr
+I am developing a cloud-based honeypot with the goal to detect attack attempts, log them in a structured manner, and analyze the collected data through a web-based dashboard. 
+The honeypot is implemented as a containerized application, automatically built through a CI/CD pipeline, and deployed to the cloud. The project is being developed as a functional Minimum Viable Product (MVP) that can also run locally using the same environment as the cloud deployment.
+
+For an in-depth guide on how everything works and how to set it up yourself, please check out the [wiki](https://github.com/c-mork/CNE---Cloud-Native-Engineering---Honeypot-Projekt/wiki). The wiki includes an introduction to honeypots, explanations of the underlying concepts, references, and additional documentation and setup guidelines.
+
+## Techstack:
+* **Backend:**           Python 3.12 + FastAPI
+* **Database:**          PostgreSQL
+  * Cloud-hosted with [NEON](https://neon.com/)
+  * Local database administration with [pgAdmin](https://www.pgadmin.org/)
+* **ORM:**               SQLAlchemy 2.1.6
+* **Frontend:**          React + Vite
+  * Hosted with [Firebase](https://firebase.google.com/)
+* **Local Development:** Docker Compose - Docker Desktop
+* **Cloud Hosting:**     Google Cloud Run
+* **CI/CD:**             GitHub Actions
+* **Geo Location:**      [MaxMind](https://www.maxmind.com/en/home) - GeoLite2
 
 
-Beginner Project - plz dont judge me to hard (,,>﹏<,,)👉👈
+# A little Disclaimer!
+Please remember that this is a semi-beginner project!
+The code will not be perfect, and once the project is finished, I will most likely not continue updating it to maintain professional standards. Sadly, I won't have the time to constantly improve and maintain everything, unless I develop a personal interest in doing so. This is primarily a university project and a learning experience, so please keep that in mind when looking through the code. 
 
 
-## Kurzbeschreibung
-
-Wir entwickeln einen cloudbasierten Honeypot, der einen absichtlich verwundbar bzw. attraktiv wirkenden Dienst simuliert und eingehende Zugriffsversuche erfasst. Ziel ist es, Angriffsversuche zu erkennen, strukturiert zu protokollieren und über ein Web-Dashboard auszuwerten. Der Honeypot soll als containerisierte Anwendung umgesetzt und automatisiert über eine CI/CD-Pipeline gebaut und in der Cloud bereitgestellt werden. Dabei sollen verschiedene Cloud-Native-Konzepte wie Containerisierung, Infrastructure/Configuration as Code, automatisierte Deployments, Health Checks, Logging und Monitoring eingesetzt werden. Das Projekt wird als lauffähiger MVP umgesetzt und lokal mit derselben Umgebung wie in der Cloud ausführbar sein.
-
-## Geplante Features
-
-1. **Honeypot-Service**
-
-   * Simulation eines typischen Netzwerkdienstes, z. B. SSH oder einer einfachen Web-Anwendung
-   * Erfassung von Verbindungsversuchen und verdächtigen Requests
-   * Strukturierte Speicherung der Events
-
-2. **Monitoring & Dashboard**
-
-   * Weboberfläche zur Darstellung der erkannten Zugriffsversuche
-   * Informationen wie Zeitpunkt, Quelle, Request/Command und Art des Zugriffs
-   * Einfache Statistiken, z. B. Anzahl der Angriffe und häufigste Quellen
-
-3. **Cloud-Native Deployment**
-
-   * Containerisierung mit Docker
-   * Automatisierter Build und Deployment über GitHub Actions
-   * Deployment in eine Cloud-Umgebung mit Health Checks und zentralisiertem Logging
-
-## Geplanter Techstack
-
-* **Backend:** Python / FastAPI
-* **Frontend:** React oder einfache serverseitige Weboberfläche
-* **Honeypot:** eigener HTTP-/SSH-Honeypot
-* **Containerisierung:** Docker
-* **Persistenz:** PostgreSQL
-
-
-* **Monitoring:** Prometheus und Grafana
-* **Logging:** strukturierte JSON-Logs
-* **Infrastructure as Code:** Terraform
-* * **Cloud:** z. B. Kubernetes / Managed Kubernetes
+The project is currently under development and is not finished yet!
+17.12.2026 🐾
